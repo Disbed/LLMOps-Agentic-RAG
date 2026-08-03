@@ -5,17 +5,13 @@ from crew.embeddings import embed_texts, embed_query
 from app.config import settings
 
 class VectorStoreRetriever:
-    """Retriever baseado em embeddings semânticos + ChromaDB.
+    """Retriever baseado em embeddings semânticos + ChromaDB."""
 
-    Mantém a mesma interface (.search(query, top_k) -> list[dict]) que um
-    retriever TF-IDF teria -- isso é Dependency Inversion (SOLID, Fase 2 do
-    seu roadmap): o resto da aplicação depende da INTERFACE de busca, não
-    da implementação. Trocar TF-IDF <-> embeddings vira um detalhe interno.
-    """
-
-    def __init__(self, persist_dir: str = "data/chroma", collection_name: str = "docs"):
-        self._client = chromadb.PersistentClient(path=persist_dir)
-        self._collection = self._client.get_or_create_collection(collection_name)
+    def __init__(self, persist_dir: str | None = None, collection_name: str | None = None):
+        self._client = chromadb.PersistentClient(path=persist_dir or settings.chroma_persist_dir)
+        self._collection = self._client.get_or_create_collection(
+            collection_name or settings.chroma_collection_name
+        )
 
     def is_empty(self) -> bool:
         return self._collection.count() == 0

@@ -1,10 +1,11 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-        
-    gemini_api_key: str = ""
+
+    gemini_api_key: str = Field(default="", validation_alias="GOOGLE_API_KEY")
     gemini_model: str = "gemini/gemini-2.5-flash-lite"
     temperature: float = 0.3
 
