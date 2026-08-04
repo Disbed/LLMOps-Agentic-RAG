@@ -10,8 +10,7 @@ class Settings(BaseSettings):
     temperature: float = 0.3
 
     
-    embedding_model: str = "gemini-embedding-001"
-    embedding_output_dim: int = 768
+    embedding_model: str = "intfloat/multilingual-e5-base"
     chroma_persist_dir: str = "data/chroma"
     chroma_collection_name: str = "docs"
 

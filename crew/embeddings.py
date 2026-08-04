@@ -1,15 +1,17 @@
-from google import genai
+from sentence_transformers import SentenceTransformer
 from app.config import settings
 
-_client = genai.Client(api_key=settings.gemini_api_key)
+_model = SentenceTransformer(settings.embedding_model)
+
+_PREFIXES = {
+    "RETRIEVAL_DOCUMENT": "passage: ",
+    "RETRIEVAL_QUERY": "query: ",
+}
 
 def embed_texts(texts: list[str], task_type: str = "RETRIEVAL_DOCUMENT") -> list[list[float]]:
-    response = _client.models.embed_content(
-        model=settings.embedding_model,
-        contents=texts,
-        config={"task_type": task_type, "output_dimensionality": settings.embedding_output_dim},
-    )
-    return [e.values for e in response.embeddings]
+    prefix = _PREFIXES.get(task_type, "passage: ")
+    prefixed = [prefix + t for t in texts]
+    return _model.encode(prefixed, normalize_embeddings=True).tolist()
 
 def embed_query(query: str) -> list[float]:
     return embed_texts([query], task_type="RETRIEVAL_QUERY")[0]

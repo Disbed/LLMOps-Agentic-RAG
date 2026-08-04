@@ -10,7 +10,8 @@ class VectorStoreRetriever:
     def __init__(self, persist_dir: str | None = None, collection_name: str | None = None):
         self._client = chromadb.PersistentClient(path=persist_dir or settings.chroma_persist_dir)
         self._collection = self._client.get_or_create_collection(
-            collection_name or settings.chroma_collection_name
+            collection_name or settings.chroma_collection_name,
+            metadata={"hnsw:space": "cosine"},
         )
 
     def is_empty(self) -> bool:
