@@ -1,5 +1,5 @@
 from crewai import LLM, Agent, Crew, Process, Task
-
+from tracking import experiment_tracker
 from app.config import settings
 from crew.prompt_loader import get_active_config
 from crew.tools import buscar_documentacao
@@ -73,7 +73,7 @@ def answer_question(question: str) -> dict:
     verdict = ""
     approved = False
     iteration = 0
-
+    
     for iteration in range(1, settings.max_review_iterations + 1):
         writing_crew.kickoff(inputs={"question": question, "feedback": feedback})
         draft = write_task.output.raw
@@ -84,10 +84,11 @@ def answer_question(question: str) -> dict:
             break
 
         feedback = verdict
-
-    return {
+    result = {
         "answer": draft,
         "approved": approved,
         "iterations": iteration,
         "last_review": verdict,
     }
+    experiment_tracker.log_experiment(question, result,usage_metrics=writing_crew.usage_metrics)
+    return result
