@@ -17,4 +17,8 @@ def get_active_config(agent_name: str) -> tuple[str, dict]:
         "reviewer": settings.reviewer_prompt_version,
     }
     version = version_map[agent_name]
-    return version, load_agent_config(agent_name, version)
+
+    config = load_agent_config(agent_name, version)
+    system_path = Path(settings.prompts_dir) / agent_name / version / "system.md"
+    system_prompt = system_path.read_text(encoding="utf-8") if system_path.exists() else ""
+    return version, config, system_prompt

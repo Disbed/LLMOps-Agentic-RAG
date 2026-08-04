@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
 
     gemini_api_key: str = Field(default="", validation_alias="GOOGLE_API_KEY")
-    gemini_model: str = "gemini/gemini-2.5-flash-lite"
+    gemini_model: str = "gemini/gemini-3.1-flash-lite"
     temperature: float = 0.3
 
     
