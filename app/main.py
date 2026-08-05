@@ -1,9 +1,19 @@
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
+from contextlib import asynccontextmanager
+
 
 from app.config import settings
 from crew.pipeline import answer_question
+from crew.vector_store import VectorStoreRetriever
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    vs = VectorStoreRetriever()
+    if vs.is_empty():
+        vs.index_knowledge_base()
+    yield
+    
 app = FastAPI(
     title="LLMOps Agentic RAG",
     description="Agente de Documentação Técnica sobre (FastAPI / CrewAI) com RAG, revisão automática e rastreamento de experimentos." ,
