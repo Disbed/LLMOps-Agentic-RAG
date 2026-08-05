@@ -13,6 +13,11 @@ from eval.dataset import TEST_CASES
 
 FAILURE_THRESHOLD = 0.5
 
+# ContextPrecision faz uma chamada ao juiz por trecho recuperado (sequencial).
+# Usar só os 2 mais relevantes (em vez do top_k=4 da aplicação) corta essa
+# métrica de 4 para 2 chamadas por pergunta, sem alterar o RAG em produção.
+EVAL_CONTEXT_LIMIT = 2
+
 
 def build_dataset() -> EvaluationDataset:
     samples = []
@@ -22,7 +27,7 @@ def build_dataset() -> EvaluationDataset:
             SingleTurnSample(
                 user_input=case["question"],
                 response=result["answer"],
-                retrieved_contexts=list(tools._last_contexts),
+                retrieved_contexts=list(tools._last_contexts)[:EVAL_CONTEXT_LIMIT],
                 reference=case["reference"],
             )
         )
@@ -46,9 +51,9 @@ def run() -> None:
         metrics=[Faithfulness(), ResponseRelevancy(strictness=1), ResponseGroundedness(), ContextPrecision()],
         llm=judge_llm,
         embeddings=judge_embeddings,
-        # Tier 1 (billing ativo) permite 150-300 req/min, bem acima do free tier.
-        # timeout mais alto porque Faithfulness/ContextPrecision fazem múltiplas
-        # chamadas internas por amostra, e sob concorrência isso passa de 120s.
+        # max_workers=4 é o nível que não sobrecarrega Faithfulness/Groundedness
+        # (2 chamadas sequenciais cada); combinado ao EVAL_CONTEXT_LIMIT=2, o
+        # ContextPrecision também fica leve o suficiente pra não estourar aqui.
         run_config=RunConfig(max_workers=4, max_wait=30, timeout=300),
     )
 
