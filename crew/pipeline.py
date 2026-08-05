@@ -4,7 +4,7 @@ from app.config import settings
 from crew.prompt_loader import get_active_config
 from crew import tools
 from crew.tools import buscar_documentacao
-
+import threading
 
 def build_agent(name: str, llm: LLM, tools: list | None = None) -> Agent:
     _version, config, system_prompt = get_active_config(name)
@@ -65,33 +65,34 @@ review_task = Task(
 research_crew = Crew(agents=[researcher], tasks=[research_task], process=Process.sequential)
 writing_crew = Crew(agents=[writer, reviewer], tasks=[write_task, review_task], process=Process.sequential)
 
-
+pipeline_lock = threading.Lock()
 def answer_question(question: str) -> dict:
-    research_crew.kickoff(inputs={"question": question})
-    retrieved_contexts = list(tools._last_contexts)
+    with pipeline_lock:
+        research_crew.kickoff(inputs={"question": question})
+        retrieved_contexts = list(tools._last_contexts)
 
-    feedback = "Nenhuma - esta é a primeira tentativa."
-    draft = ""
-    verdict = ""
-    approved = False
-    iteration = 0
-    
-    for iteration in range(1, settings.max_review_iterations + 1):
-        writing_crew.kickoff(inputs={"question": question, "feedback": feedback})
-        draft = write_task.output.raw
-        verdict = review_task.output.raw
+        feedback = "Nenhuma - esta é a primeira tentativa."
+        draft = ""
+        verdict = ""
+        approved = False
+        iteration = 0
+        
+        for iteration in range(1, settings.max_review_iterations + 1):
+            writing_crew.kickoff(inputs={"question": question, "feedback": feedback})
+            draft = write_task.output.raw
+            verdict = review_task.output.raw
 
-        if "STATUS: APROVADO" in verdict:
-            approved = True
-            break
+            if "STATUS: APROVADO" in verdict:
+                approved = True
+                break
 
-        feedback = verdict
-    result = {
-        "answer": draft,
-        "approved": approved,
-        "iterations": iteration,
-        "last_review": verdict,
-        "retrieved_contexts": retrieved_contexts,
-    }
-    experiment_tracker.log_experiment(question, result,usage_metrics=writing_crew.usage_metrics)
+            feedback = verdict
+        result = {
+            "answer": draft,
+            "approved": approved,
+            "iterations": iteration,
+            "last_review": verdict,
+            "retrieved_contexts": retrieved_contexts,
+        }
+        experiment_tracker.log_experiment(question, result,usage_metrics=writing_crew.usage_metrics)
     return result

@@ -1,10 +1,12 @@
 chromadb==1.1.1
 crewai==1.15.10
+fastapi==0.141.1
 google-genai==2.16.0
 pydantic-settings==2.14.2
 python-dotenv==1.2.2
 pyyaml==6.0.3
 sentence-transformers==5.6.1
+uvicorn==0.52.1
 
 # ragas 0.4.x quebra o import (usa um caminho removido do langchain-community).
 # Este conjunto de versões do ecossistema langchain foi fixado junto porque
