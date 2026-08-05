@@ -2,6 +2,7 @@ from crewai import LLM, Agent, Crew, Process, Task
 from tracking import experiment_tracker
 from app.config import settings
 from crew.prompt_loader import get_active_config
+from crew import tools
 from crew.tools import buscar_documentacao
 
 
@@ -67,6 +68,7 @@ writing_crew = Crew(agents=[writer, reviewer], tasks=[write_task, review_task], 
 
 def answer_question(question: str) -> dict:
     research_crew.kickoff(inputs={"question": question})
+    retrieved_contexts = list(tools._last_contexts)
 
     feedback = "Nenhuma - esta é a primeira tentativa."
     draft = ""
@@ -89,6 +91,7 @@ def answer_question(question: str) -> dict:
         "approved": approved,
         "iterations": iteration,
         "last_review": verdict,
+        "retrieved_contexts": retrieved_contexts,
     }
     experiment_tracker.log_experiment(question, result,usage_metrics=writing_crew.usage_metrics)
     return result
