@@ -8,7 +8,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", validation_alias="GOOGLE_API_KEY")
     gemini_model: str = "gemini/gemini-3.1-flash-lite"
     temperature: float = 0.3
-
+    gemini_judge: str = "gemini-3.5-flash-lite"
     
     embedding_model: str = "intfloat/multilingual-e5-base"
     chroma_persist_dir: str = "data/chroma"
