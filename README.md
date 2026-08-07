@@ -76,8 +76,11 @@ Todos os endpoints são utilizáveis diretamente por ali. Endpoints disponíveis
 | `POST` | `/chat` | Envia uma pergunta ao agente e recebe a resposta revisada (`answer`, `approved`, `iterations`) |
 | `GET` | `/health` | Health check simples |
 | `GET` | `/config` | Configuração ativa da aplicação (modelo, versões de prompt, parâmetros — sem expor a API key) |
-
-
+| `GET` | `/trace` | Mostra o fluxo de execução dos agentes na última pergunta
+| `POST` | `/config` | Atualizar as configurações do modelo e versão do prompt em tempo real
+| `GET` | `/prompt-versions` | Trás as versões disponiveis do prompt
+| `GET` | `/experiments` | Mostra o historico dos experimentos feitos durante o desenvolvimento
+| `GET` | `/eval-report` | Métricas da avaliação do RAGAS feita da última vez
 ## Gerenciamento dos Prompts
 
 Os prompts não estão fixos no código. Cada agente (`researcher`, `writer`, `reviewer`) tem suas versões em:
