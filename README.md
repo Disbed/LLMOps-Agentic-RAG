@@ -109,9 +109,9 @@ O script roda o pipeline contra o conjunto de perguntas de `eval/dataset.py` (pe
 - **Response Groundedness** — a resposta está fundamentada no contexto?
 - **Context Precision** — os trechos recuperados são relevantes?
 
-O relatório completo (por pergunta) é salvo em `eval/report.csv`; casos com alguma métrica abaixo de 0.5 são listados no console ao final da execução.
+O relatório completo (por pergunta) é salvo em `eval/report.csv`;
 
-**Nota sobre tempo de execução:** a avaliação completa leva ~20-25 minutos, porque cada métrica do Ragas faz múltiplas chamadas sequenciais ao modelo juiz por pergunta.
+**Nota sobre tempo de execução:** a avaliação completa leva ~10-15 minutos, porque cada métrica do Ragas faz múltiplas chamadas sequenciais ao modelo juiz por pergunta.
 
 ## Estrutura do Projeto
 
@@ -133,5 +133,7 @@ requirements.txt
 ## Limitações e Possíveis Evoluções
 
 - **Comportamento do reviewer em perguntas fora do escopo**: o agente reviewer às vezes oscila (em execuções diferentes) entre aceitar uma resposta de conhecimento geral fora da base e exigir a recusa estrita — um ponto real de inconsistência de prompt a refinar.
-- **Tempo da avaliação automatizada**: ~20-25 minutos para o dataset completo, por causa da natureza sequencial de multi-chamada de várias métricas do Ragas. Rodar a avaliação completa é recomendado como etapa final, não a cada iteração de desenvolvimento.
+- **Tempo da avaliação automatizada**: ~10-15 minutos para o dataset completo, por causa da natureza sequencial de multi-chamada de várias métricas do Ragas. Rodar a avaliação completa é recomendado como etapa final, não a cada iteração de desenvolvimento.
+- **Banco de Dados na Nuvem** : O Agente utiliza um banco de dados local, o que consome memoria, e em casos de muitos arquivos isso pode trazer uma latência maior no momento da busca, implementar ele em um banco vetorial na Nuvem reduziria o gasto computacional local.
+- 
 
