@@ -1,12 +1,20 @@
 # LLMOps Agentic RAG
 
-Agente de documentação técnica sobre **FastAPI** e **CrewAI**: um pipeline multi-agente (pesquisador → escritor → revisor) com busca semântica sobre a documentação indexada, prompts versionados, rastreamento automático de experimentos, avaliação automatizada com Ragas e API REST com FastAPI.
+Agente de documentação técnica sobre **FastAPI** e **CrewAI**: um pipeline multi-agente (pesquisador → escritor → revisor) com RAG, prompts versionados, rastreamento automático de experimentos, avaliação automatizada com Ragas e API REST com FastAPI.
 
 ## Arquitetura
 
+<<<<<<< HEAD
 ```
 !/llmops-agentic-rag/fluxo_rag_agentes_pcg.png
 ```
+=======
+
+
+![Fluxograma de funcionamento](/fluxo_rag_agentes_pcg.png)
+
+
+>>>>>>> origin/main
 
 Cada execução do pipeline é registrada automaticamente no **Experiment Tracking** (SQLite).
 
@@ -14,11 +22,12 @@ Cada execução do pipeline é registrada automaticamente no **Experiment Tracki
 
 - Python 3.12
 - Uma chave de API do Google Gemini ([Google AI Studio](https://aistudio.google.com/))
-- Docker e Docker Compose (opcional, mas é a forma recomendada de rodar)
+- Docker e Docker Compose
 
 ## Instalação
 
-### Opção A — Docker (recomendado)
+### — Docker 
+
 
 ```bash
 git clone <url-do-repositorio>
@@ -30,18 +39,6 @@ docker compose up --build
 
 A aplicação sobe em `http://localhost:8000`. Na primeira subida, o container indexa automaticamente a base de conhecimento — pode levar alguns minutos (baixa o modelo de embeddings local na primeira vez).
 
-### Opção B — Ambiente local (venv)
-
-```bash
-git clone <url-do-repositorio>
-cd llmops-agentic-rag
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# edite o .env com sua chave de API
-uvicorn app.main:app --reload
-```
 
 ## Configuração
 
@@ -50,10 +47,10 @@ Todas as configurações são lidas do arquivo `.env` na raiz do projeto (veja `
 | Variável | Obrigatória | Padrão | Descrição |
 |---|---|---|---|
 | `GOOGLE_API_KEY` | Sim | — | Chave de API do Google Gemini |
-| `GEMINI_LLM_MODEL` | Não | `gemini/gemini-3.1-flash-lite` | Modelo usado pelos agentes (researcher/writer/reviewer) |
-| `GEMINI_LLM_JUDGE` | Não | `gemini-3.5-flash-lite` | Modelo usado como juiz na avaliação (Ragas) — separado do modelo dos agentes para não competir pela mesma cota de requisições |
-| `TEMPERATURE` | Não | `0.3` | Temperatura do LLM dos agentes |
-| `RESEARCHER_PROMPT_VERSION` / `WRITER_PROMPT_VERSION` / `REVIEWER_PROMPT_VERSION` | Não | `v1` | Versão ativa do prompt de cada agente (veja [Gerenciamento dos Prompts](#gerenciamento-dos-prompts)) |
+| `GEMINI_LLM_MODEL` | Sim | `gemini/gemini-3.1-flash-lite` | Modelo usado pelos agentes (researcher/writer/reviewer) |
+| `GEMINI_LLM_JUDGE` | Sim | `gemini-3.5-flash-lite` | Modelo usado como juiz na avaliação (Ragas) — separado do modelo dos agentes para não competir pela mesma cota de requisições |
+| `TEMPERATURE` | Sim | `0.3` | Temperatura do LLM dos agentes |
+| `RESEARCHER_PROMPT_VERSION` / `WRITER_PROMPT_VERSION` / `REVIEWER_PROMPT_VERSION` | Sim | `v1` | Versão ativa do prompt de cada agente (veja [Gerenciamento dos Prompts](#gerenciamento-dos-prompts)) |
 | `TOP_K_DOCUMENTS` | Não | `4` | Quantos trechos o retriever busca por pergunta |
 | `MAX_REVIEW_ITERATIONS` | Não | `2` | Máximo de rodadas de escrita/revisão antes de devolver a resposta mesmo sem aprovação |
 | `CHUNK_SIZE` / `CHUNK_OVERLAP` | Não | `800` / `120` | Parâmetros de chunking da base de conhecimento |
@@ -69,10 +66,6 @@ docker compose up              # subidas seguintes
 docker compose down             # parar e remover os containers (dados em ./data são preservados)
 ```
 
-**Local:**
-```bash
-uvicorn app.main:app --reload
-```
 
 ## Utilização da API
 
@@ -90,12 +83,6 @@ Todos os endpoints são utilizáveis diretamente por ali. Endpoints disponíveis
 | `GET` | `/health` | Health check simples |
 | `GET` | `/config` | Configuração ativa da aplicação (modelo, versões de prompt, parâmetros — sem expor a API key) |
 
-Exemplo via `curl`:
-```bash
-curl -X POST http://localhost:8000/chat \
-  -H "Content-Type: application/json" \
-  -d '{"question": "Como faço uma rota assíncrona no FastAPI?"}'
-```
 
 ## Gerenciamento dos Prompts
 
@@ -128,9 +115,9 @@ O script roda o pipeline contra o conjunto de perguntas de `eval/dataset.py` (pe
 - **Response Groundedness** — a resposta está fundamentada no contexto?
 - **Context Precision** — os trechos recuperados são relevantes?
 
-O relatório completo (por pergunta) é salvo em `eval/report.csv`; casos com alguma métrica abaixo de 0.5 são listados no console ao final da execução.
+O relatório completo (por pergunta) é salvo em `eval/report.csv`;
 
-**Nota sobre tempo de execução:** a avaliação completa leva ~20-25 minutos, porque cada métrica do Ragas faz múltiplas chamadas sequenciais ao modelo juiz por pergunta (o gargalo é latência de rede/geração, não limite de requisições). Isso é uma característica normal de avaliação com LLM-juiz, não um defeito da aplicação — veja mais em [Limitações](#limitações-e-possíveis-evoluções).
+**Nota sobre tempo de execução:** a avaliação completa leva ~10-15 minutos, porque cada métrica do Ragas faz múltiplas chamadas sequenciais ao modelo juiz por pergunta.
 
 ## Estrutura do Projeto
 
@@ -152,5 +139,7 @@ requirements.txt
 ## Limitações e Possíveis Evoluções
 
 - **Comportamento do reviewer em perguntas fora do escopo**: o agente reviewer às vezes oscila (em execuções diferentes) entre aceitar uma resposta de conhecimento geral fora da base e exigir a recusa estrita — um ponto real de inconsistência de prompt a refinar.
-- **Tempo da avaliação automatizada**: ~20-25 minutos para o dataset completo, por causa da natureza sequencial de multi-chamada de várias métricas do Ragas. Rodar a avaliação completa é recomendado como etapa final, não a cada iteração de desenvolvimento.
+- **Tempo da avaliação automatizada**: ~10-15 minutos para o dataset completo, por causa da natureza sequencial de multi-chamada de várias métricas do Ragas. Rodar a avaliação completa é recomendado como etapa final, não a cada iteração de desenvolvimento.
+- **Banco de Dados na Nuvem** : O Agente utiliza um banco de dados local, o que consome memoria, e em casos de muitos arquivos isso pode trazer uma latência maior no momento da busca, implementar ele em um banco vetorial na Nuvem reduziria o gasto computacional local.
+- 
 
