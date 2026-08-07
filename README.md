@@ -5,30 +5,11 @@ Agente de documentação técnica sobre **FastAPI** e **CrewAI**: um pipeline mu
 ## Arquitetura
 
 ```
-Knowledge Base (knowledge_base/docs/*.md)
-        │
-        ▼
-Embeddings locais (sentence-transformers) / Vector Store (ChromaDB)
-        │
-        ▼
-Retriever (tool buscar_documentacao)
-        │
-        ▼
-Prompt Registry (agents/<agente>/v{N}/config.yaml + system.md)
-        │
-        ▼
-LLM (Gemini, via CrewAI) — Researcher → Writer → Reviewer (loop de revisão)
-        │
-        ▼
-Evaluation (Ragas: faithfulness, relevância, groundedness, precisão)
-        │
-        ▼
-Inference API (FastAPI) — /chat, /health, /config
-        │
-        ▼
-Swagger / OpenAPI (/docs)
-```
+
+
 ![Fluxograma de funcionamento](/fluxo_rag_agentes_pcg.png)
+
+```
 
 Cada execução do pipeline é registrada automaticamente no **Experiment Tracking** (SQLite).
 
@@ -41,6 +22,7 @@ Cada execução do pipeline é registrada automaticamente no **Experiment Tracki
 ## Instalação
 
 ### — Docker 
+
 
 ```bash
 git clone <url-do-repositorio>
