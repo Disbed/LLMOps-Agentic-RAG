@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>LLMOps Agentic RAG</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #171a23;
+    --border: #262b38;
+    --text: #e7e9ee;
+    --muted: #8b91a3;
+    --accent: #6ea8fe;
+    --ok: #4ade80;
+    --warn: #fbbf24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 { font-size: 18px; margin: 0; }
+  nav button {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 8px;
+    margin-left: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  nav button.active { background: var(--accent); color: #0b0f19; border-color: var(--accent); }
+  main { max-width: 960px; margin: 0 auto; padding: 24px; }
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .model-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+  .model-badge .icon { font-size: 18px; }
+
+  textarea {
+    width: 100%;
+    min-height: 90px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    resize: vertical;
+  }
+  button.primary {
+    margin-top: 12px;
+    background: var(--accent);
+    color: #0b0f19;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  button.primary:disabled { opacity: 0.6; cursor: default; }
+
+  .answer-box {
+    margin-top: 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.5;
+    display: none;
+  }
+  .badges { margin-top: 10px; display: flex; gap: 8px; }
+  .badge {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+  }
+  .badge.ok { color: var(--ok); border-color: var(--ok); }
+  .badge.warn { color: var(--warn); border-color: var(--warn); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .card .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .card .value { font-size: 20px; font-weight: 600; margin-top: 6px; word-break: break-word; }
+
+  h2 { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 28px 0 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 500; }
+
+  .config-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    align-items: end;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .config-form label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .config-form input, .config-form select {
+    width: 100%;
+    background: #0b0f19;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .config-form .save-col { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; }
+  #config-msg { font-size: 13px; color: var(--ok); }
+
+  .timeline { display: flex; flex-direction: column; gap: 10px; }
+  .step {
+    display: flex;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+  .step .icon { font-size: 16px; }
+  .step .agent { color: var(--accent); font-weight: 600; }
+  .step .detail { color: var(--muted); margin-top: 2px; }
+  .empty { color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>LLMOps Agentic RAG</h1>
+  <nav>
+    <button id="tab-chat" class="active">Fazer Pergunta</button>
+    <button id="tab-metrics">Ver Métricas</button>
+  </nav>
+</header>
+
+<main>
+  <section id="view-chat" class="view active">
+    <div class="model-badge">
+      <span class="icon">✨</span>
+      <span id="model-name">carregando modelo...</span>
+    </div>
+    <textarea id="question" placeholder="Pergunte algo sobre FastAPI ou CrewAI..."></textarea>
+    <br>
+    <button class="primary" id="ask-btn">Perguntar</button>
+    <div class="answer-box" id="answer-box">
+      <div id="answer-text"></div>
+      <div class="badges">
+        <span class="badge" id="approved-badge"></span>
+        <span class="badge" id="iterations-badge"></span>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-metrics" class="view">
+    <div class="cards" id="status-cards"></div>
+
+    <h2>Configuração do Pipeline</h2>
+    <div class="config-form">
+      <div>
+        <label>Modelo (Gemini)</label>
+        <input type="text" id="cfg-model">
+      </div>
+      <div>
+        <label>Prompt · Researcher</label>
+        <select id="cfg-researcher"></select>
+      </div>
+      <div>
+        <label>Prompt · Writer</label>
+        <select id="cfg-writer"></select>
+      </div>
+      <div>
+        <label>Prompt · Reviewer</label>
+        <select id="cfg-reviewer"></select>
+      </div>
+      <div class="save-col">
+        <button class="primary" id="save-config-btn">Salvar configuração</button>
+        <span id="config-msg"></span>
+      </div>
+    </div>
+
+    <h2>Histórico de Experimentos</h2>
+    <table>
+      <thead>
+        <tr><th>Data</th><th>Pergunta</th><th>Modelo</th><th>Aprovado</th><th>Iterações</th><th>Tokens</th></tr>
+      </thead>
+      <tbody id="history-body"></tbody>
+    </table>
+
+    <h2>Métricas de Avaliação (Ragas) <span id="eval-generated-at" class="empty"></span></h2>
+    <div class="cards" id="eval-cards"></div>
+    <table id="eval-table" style="display:none">
+      <thead>
+        <tr><th>Pergunta</th><th>Faithfulness</th><th>Relevância</th><th>Groundedness</th><th>Precisão</th></tr>
+      </thead>
+      <tbody id="eval-body"></tbody>
+    </table>
+
+    <h2>Fluxo da Última Pergunta (CrewAI)</h2>
+    <div class="timeline" id="trace-timeline">
+      <div class="empty">Nenhuma pergunta feita ainda nesta sessão.</div>
+    </div>
+  </section>
+</main>
+
+<script>
+const tabChat = document.getElementById('tab-chat');
+const tabMetrics = document.getElementById('tab-metrics');
+const viewChat = document.getElementById('view-chat');
+const viewMetrics = document.getElementById('view-metrics');
+
+function showView(name) {
+  const isChat = name === 'chat';
+  viewChat.classList.toggle('active', isChat);
+  viewMetrics.classList.toggle('active', !isChat);
+  tabChat.classList.toggle('active', isChat);
+  tabMetrics.classList.toggle('active', !isChat);
+  if (!isChat) loadMetrics();
+}
+tabChat.onclick = () => showView('chat');
+tabMetrics.onclick = () => showView('metrics');
+
+async function loadConfig() {
+  const res = await fetch('/config');
+  const cfg = await res.json();
+  document.getElementById('model-name').textContent = cfg.model;
+  return cfg;
+}
+
+const askBtn = document.getElementById('ask-btn');
+const answerBox = document.getElementById('answer-box');
+
+askBtn.onclick = async () => {
+  const question = document.getElementById('question').value.trim();
+  if (!question) return;
+  askBtn.disabled = true;
+  askBtn.textContent = 'Pensando...';
+  answerBox.style.display = 'none';
+  try {
+    const res = await fetch('/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({question}),
+    });
+    const data = await res.json();
+    document.getElementById('answer-text').textContent = data.answer;
+    const approvedBadge = document.getElementById('approved-badge');
+    approvedBadge.textContent = data.approved ? 'Aprovado pelo reviewer' : 'Não aprovado (limite de iterações)';
+    approvedBadge.className = 'badge ' + (data.approved ? 'ok' : 'warn');
+    document.getElementById('iterations-badge').textContent = data.iterations + ' iteração(ões)';
+    answerBox.style.display = 'block';
+  } finally {
+    askBtn.disabled = false;
+    askBtn.textContent = 'Perguntar';
+  }
+};
+
+const EVENT_ICON = {
+  task_started: '▶️',
+  task_completed: '✅',
+  tool_started: '🛠️',
+  tool_finished: '📥',
+};
+const EVENT_LABEL = {
+  task_started: 'iniciou tarefa',
+  task_completed: 'concluiu tarefa',
+  tool_started: 'chamou a tool',
+  tool_finished: 'recebeu resultado da tool',
+};
+
+async function loadConfigForm(cfg) {
+  const versions = await fetch('/prompt-versions').then(r => r.json());
+
+  document.getElementById('cfg-model').value = cfg.model;
+
+  const fillSelect = (id, options, current) => {
+    const el = document.getElementById(id);
+    el.innerHTML = options.map(v => `<option value="${v}" ${v === current ? 'selected' : ''}>${v}</option>`).join('');
+  };
+  fillSelect('cfg-researcher', versions.researcher, cfg.researcher_prompt_version);
+  fillSelect('cfg-writer', versions.writer, cfg.writer_prompt_version);
+  fillSelect('cfg-reviewer', versions.reviewer, cfg.reviewer_prompt_version);
+}
+
+document.getElementById('save-config-btn').onclick = async () => {
+  const btn = document.getElementById('save-config-btn');
+  const msg = document.getElementById('config-msg');
+  btn.disabled = true;
+  msg.textContent = 'Salvando e reconstruindo o pipeline...';
+  msg.style.color = 'var(--muted)';
+  try {
+    const res = await fetch('/config', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        gemini_model: document.getElementById('cfg-model').value.trim(),
+        researcher_prompt_version: document.getElementById('cfg-researcher').value,
+        writer_prompt_version: document.getElementById('cfg-writer').value,
+        reviewer_prompt_version: document.getElementById('cfg-reviewer').value,
+      }),
+    });
+    if (!res.ok) throw new Error('falha ao salvar');
+    const cfg = await res.json();
+    msg.style.color = 'var(--ok)';
+    msg.textContent = 'Configuração aplicada! Próximas perguntas usarão ' + cfg.model + '.';
+    document.getElementById('model-name').textContent = cfg.model;
+  } catch (e) {
+    msg.style.color = 'var(--warn)';
+    msg.textContent = 'Erro ao salvar configuração.';
+  } finally {
+    btn.disabled = false;
+  }
+};
+
+const EVAL_METRIC_LABELS = {
+  faithfulness: 'Faithfulness',
+  answer_relevancy: 'Relevância',
+  nv_response_groundedness: 'Groundedness',
+  context_precision: 'Precisão',
+};
+
+function renderEvalReport(evalReport) {
+  const genAtEl = document.getElementById('eval-generated-at');
+  const cardsEl = document.getElementById('eval-cards');
+  const tableEl = document.getElementById('eval-table');
+  const bodyEl = document.getElementById('eval-body');
+
+  if (!evalReport.available) {
+    genAtEl.textContent = '';
+    cardsEl.innerHTML = '<div class="empty">Nenhuma avaliação rodada ainda. Execute "python -m eval.run_eval".</div>';
+    tableEl.style.display = 'none';
+    return;
+  }
+
+  genAtEl.textContent = '· última execução: ' + new Date(evalReport.generated_at).toLocaleString('pt-BR');
+
+  cardsEl.innerHTML = Object.entries(EVAL_METRIC_LABELS).map(([key, label]) => {
+    const avg = evalReport.averages[key];
+    return `<div class="card"><div class="label">${label} (média)</div><div class="value">${avg != null ? avg.toFixed(2) : '—'}</div></div>`;
+  }).join('');
+
+  tableEl.style.display = '';
+  bodyEl.innerHTML = evalReport.questions.map(q => `
+    <tr>
+      <td>${q.question}</td>
+      <td>${q.faithfulness != null ? q.faithfulness.toFixed(2) : '—'}</td>
+      <td>${q.answer_relevancy != null ? q.answer_relevancy.toFixed(2) : '—'}</td>
+      <td>${q.nv_response_groundedness != null ? q.nv_response_groundedness.toFixed(2) : '—'}</td>
+      <td>${q.context_precision != null ? q.context_precision.toFixed(2) : '—'}</td>
+    </tr>
+  `).join('');
+}
+
+async function loadMetrics() {
+  const [health, cfg, exp, trace, evalReport] = await Promise.all([
+    fetch('/health').then(r => r.json()),
+    fetch('/config').then(r => r.json()),
+    fetch('/experiments').then(r => r.json()),
+    fetch('/trace').then(r => r.json()),
+    fetch('/eval-report').then(r => r.json()),
+  ]);
+  renderEvalReport(evalReport);
+
+  const cards = [
+    ['Status', health.status === 'ok' ? 'Operacional' : health.status],
+    ['Total de Experimentos', exp.total_experiments],
+    ['Tokens Totais (histórico)', exp.total_tokens.toLocaleString('pt-BR')],
+    ['Requisições (sessão atual)', exp.session_requests],
+    ['Duração média (sessão)', exp.session_avg_duration_seconds ? exp.session_avg_duration_seconds.toFixed(1) + 's' : '—'],
+  ];
+  document.getElementById('status-cards').innerHTML = cards.map(([label, value]) => `
+    <div class="card"><div class="label">${label}</div><div class="value">${value}</div></div>
+  `).join('');
+
+  await loadConfigForm(cfg);
+
+  document.getElementById('history-body').innerHTML = exp.history.slice(0, 15).map(row => `
+    <tr>
+      <td>${new Date(row.timestamp).toLocaleString('pt-BR')}</td>
+      <td>${row.question}</td>
+      <td>${row.model}</td>
+      <td>${row.approved ? '✅' : '⚠️'}</td>
+      <td>${row.iterations}</td>
+      <td>${row.total_tokens ?? '—'}</td>
+    </tr>
+  `).join('');
+
+  const timelineEl = document.getElementById('trace-timeline');
+  if (!trace.length) {
+    timelineEl.innerHTML = '<div class="empty">Nenhuma pergunta feita ainda nesta sessão.</div>';
+  } else {
+    timelineEl.innerHTML = trace.map(ev => `
+      <div class="step">
+        <span class="icon">${EVENT_ICON[ev.type] || '•'}</span>
+        <div>
+          <div><span class="agent">${ev.agent || 'Agente'}</span> ${EVENT_LABEL[ev.type] || ev.type}${ev.tool ? ' <b>' + ev.tool + '</b>' : ''}</div>
+          <div class="detail">${(ev.detail || '').slice(0, 160)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+loadConfig();
+</script>
+</body>
+</html>

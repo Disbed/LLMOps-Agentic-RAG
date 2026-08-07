@@ -1,57 +1,53 @@
 user_input,retrieved_contexts,response,reference,faithfulness,answer_relevancy,nv_response_groundedness,context_precision
 O que é Injeção de Dependência no FastAPI?,"['# Dependências { #dependencies }  \nO **FastAPI** possui um poderoso, mas intuitivo sistema de **<dfn title=""também conhecida como componentes, recursos, provedores, serviços, injetáveis"">Injeção de Dependência</dfn>**.  \nEsse sistema foi pensado para ser fácil de usar, e permitir que qualquer desenvolvedor possa integrar facilmente outros componentes ao **FastAPI**.', '## O que é ""Injeção de Dependência"" { #what-is-dependency-injection }  \n**""Injeção de Dependência""** no mundo da programação significa, que existe uma maneira de declarar no seu código (nesse caso, suas *funções de operação de rota*) para declarar as coisas que ele precisa para funcionar e que serão utilizadas: ""dependências"".  \nEntão, esse sistema (nesse caso o **FastAPI**) se encarrega de fazer o que for preciso para fornecer essas dependências para o código (""injetando"" as dependências).  \nIsso é bastante útil quando você precisa:  \n* Definir uma lógica compartilhada (mesmo formato de código repetidamente).\n* Compartilhar conexões com banco de dados.\n* Aplicar regras de segurança, autenticação, papéis de usuários, etc.\n* E muitas outras coisas...']","# Entendendo a Injeção de Dependência no FastAPI
 
-O sistema de **Injeção de Dependência** do FastAPI é uma funcionalidade poderosa e intuitiva, projetada para facilitar a integração de diversos componentes ao seu código de forma simples e eficiente.
-
-Abaixo, detalho o conceito, como funciona e por que ele é fundamental para o desenvolvimento com este framework.
+O FastAPI oferece um sistema de **Injeção de Dependência** poderoso e intuitivo. Este recurso foi projetado para ser simples de utilizar, permitindo que você integre facilmente diversos componentes ao seu código.
 
 ---
 
-### O que é Injeção de Dependência?
+## O que é Injeção de Dependência?
 
-No contexto da programação, a Injeção de Dependência é uma técnica onde você declara, dentro das suas **funções de operação de rota**, os recursos (chamados de ""dependências"") que elas precisam para funcionar.
+No contexto de programação, a ""Injeção de Dependência"" é uma técnica onde você declara, dentro das suas funções (especificamente nas suas *funções de operação de rota*), quais recursos ou ""dependências"" são necessários para que aquela função execute corretamente.
 
-Em vez de você configurar manualmente cada componente dentro de cada função, o **FastAPI** assume a responsabilidade de gerenciar e fornecer essas dependências automaticamente. Em outras palavras, o framework ""injeta"" o que é necessário para que o seu código execute corretamente.
-
-### Por que utilizar este sistema?
-
-O uso de dependências é extremamente útil para organizar e otimizar o seu projeto, permitindo:
-
-*   **Definição de lógica compartilhada:** Evita a repetição do mesmo formato de código em diferentes partes da aplicação.
-*   **Compartilhamento de recursos:** Facilita o gerenciamento de conexões com bancos de dados.
-*   **Segurança e Autenticação:** Permite aplicar regras de segurança, autenticação e verificação de papéis (roles) de usuários de forma centralizada e reutilizável.
-
-### Substituição de ""Plug-ins""
-
-Uma característica importante do FastAPI é que, graças ao seu sistema de injeção de dependência, **não há necessidade de criar ""plug-ins""**. 
-
-Como você pode declarar um número infinito de integrações e interações diretamente nas suas funções de operação de rota, o sistema de dependências já oferece toda a flexibilidade necessária para conectar sua API a outros serviços ou componentes, mantendo o código modular e limpo.
+Em vez de você gerenciar manualmente a criação ou a obtenção desses recursos, o **FastAPI assume a responsabilidade** de fornecer essas dependências para o seu código. Em outras palavras, o framework ""injeta"" os itens necessários no momento em que a função é chamada.
 
 ---
 
-### Resumo do funcionamento
+## Por que utilizar este sistema?
 
-1.  **Declaração:** Você define na sua função de rota quais dependências ela precisa.
-2.  **Gerenciamento:** O FastAPI identifica essas necessidades.
-3.  **Injeção:** O framework executa a lógica necessária para fornecer esses recursos para a sua função no momento da execução.
+O uso de injeção de dependência é extremamente útil para organizar e otimizar o seu código. Você deve utilizá-lo quando precisar de:
 
-Essa abordagem torna o desenvolvimento mais ágil e o código mais fácil de manter, pois separa a lógica de negócio da configuração dos componentes necessários para a sua execução.","É uma forma de declarar, nas funções de operação de rota, as coisas de que elas precisam para funcionar (as dependências). O FastAPI se encarrega de fornecer essas dependências automaticamente, evitando repetição de código para lógica compartilhada, conexões com banco de dados e regras de segurança/autenticação.",0.7083333333333334,0.9691322231028894,0.5,0.49999999995
-Qual a diferença entre OAuth2 e OAuth1?,"['## OAuth2 { #oauth2 }  \nOAuth2 é uma especificação que define várias formas para lidar com autenticação e autorização.  \nEla é bastante extensiva na especificação e cobre casos de uso muito complexos.  \nEla inclui uma forma para autenticação usando “third party”/aplicações de terceiros.  \nIsso é o que todos os sistemas com “Login with Facebook, Google, X (Twitter), GitHub” usam por baixo.  \n### OAuth 1 { #oauth-1 }  \nHavia um OAuth 1, que é bem diferente do OAuth2, e mais complexo, isso incluía diretamente as especificações de como criptografar a comunicação.  \nNão é muito popular ou usado nos dias atuais.  \nOAuth2 não especifica como criptografar a comunicação, ele espera que você tenha sua aplicação em um servidor HTTPS.  \n/// tip | Dica', '## OAuth2 { #oauth2 }  \nOAuth2 é uma especificação que define várias formas para lidar com autenticação e autorização.  \nEla é bastante extensiva na especificação e cobre casos de uso muito complexos.  \nEla inclui uma forma para autenticação usando “third party”/aplicações de terceiros.  \nIsso é o que todos os sistemas com “Login with Facebook, Google, X (Twitter), GitHub” usam por baixo.  \n### OAuth 1 { #oauth-1 }  \nHavia um OAuth 1, que é bem diferente do OAuth2, e mais complexo, isso incluía diretamente as especificações de como criptografar a comunicação.  \nNão é muito popular ou usado nos dias atuais.  \nOAuth2 não especifica como criptografar a comunicação, ele espera que você tenha sua aplicação em um servidor HTTPS.  \n/// tip | Dica']","Para compreender as diferenças entre o **OAuth 1** e o **OAuth 2**, é importante analisar como cada um aborda a segurança e a complexidade técnica. Abaixo, apresento os pontos fundamentais baseados na documentação técnica:
+*   **Lógica compartilhada:** Evitar a repetição do mesmo formato de código em diferentes partes da aplicação.
+*   **Gerenciamento de recursos:** Compartilhar conexões com bancos de dados de forma eficiente.
+*   **Segurança:** Aplicar regras de autenticação, verificação de papéis de usuários (*roles*) e outras políticas de segurança de forma centralizada.
 
-### 1. Abordagem sobre Criptografia
-A principal diferença técnica reside em como cada protocolo lida com a segurança da comunicação:
+---
 
-*   **OAuth 1:** Era um protocolo mais complexo, pois incluía internamente as especificações de como a comunicação deveria ser criptografada.
-*   **OAuth 2:** É um protocolo simplificado que não especifica internamente como criptografar a comunicação. Em vez disso, o OAuth 2 delega essa responsabilidade para a infraestrutura, esperando que a sua aplicação esteja rodando em um servidor **HTTPS**.
+## Vantagens: Substituindo ""Plug-ins""
 
-### 2. Complexidade e Implementação
-Devido à sua estrutura, o OAuth 1 é considerado significativamente mais complexo de implementar do que o OAuth 2. A decisão do OAuth 2 de remover a necessidade de gerenciar a criptografia dentro do próprio protocolo tornou o processo de autenticação mais direto para os desenvolvedores.
+Uma característica importante do FastAPI é que o sistema de injeção de dependência torna desnecessária a criação de ""plug-ins"" complexos. 
 
-### 3. Adoção no Mercado
-Existe uma diferença clara quanto ao uso atual desses protocolos:
+Como você pode declarar um número infinito de integrações e interações diretamente nas suas funções de operação de rota, o sistema de dependências já oferece toda a flexibilidade necessária para conectar sua aplicação a outros componentes de forma direta e intuitiva.
 
-*   **OAuth 1:** Atualmente, não é um protocolo popular e raramente é utilizado em novos projetos.
-*   **OAuth 2:** Tornou-se o padrão da indústria para autenticação e autorização de terceiros (como os fluxos de ""Login com Google"" ou ""Login com Facebook"").
+---
+
+### Observação importante
+O sistema de Injeção de Dependência é uma funcionalidade nativa e central do FastAPI. Ao declarar o que sua função precisa, você permite que o framework gerencie o ciclo de vida e a disponibilidade desses componentes, tornando o desenvolvimento mais limpo e modular.","É uma forma de declarar, nas funções de operação de rota, as coisas de que elas precisam para funcionar (as dependências). O FastAPI se encarrega de fornecer essas dependências automaticamente, evitando repetição de código para lógica compartilhada, conexões com banco de dados e regras de segurança/autenticação.",0.4,0.9587953445313755,0.75,0.49999999995
+Qual a diferença entre OAuth2 e OAuth1?,"['## OAuth2 { #oauth2 }  \nOAuth2 é uma especificação que define várias formas para lidar com autenticação e autorização.  \nEla é bastante extensiva na especificação e cobre casos de uso muito complexos.  \nEla inclui uma forma para autenticação usando “third party”/aplicações de terceiros.  \nIsso é o que todos os sistemas com “Login with Facebook, Google, X (Twitter), GitHub” usam por baixo.  \n### OAuth 1 { #oauth-1 }  \nHavia um OAuth 1, que é bem diferente do OAuth2, e mais complexo, isso incluía diretamente as especificações de como criptografar a comunicação.  \nNão é muito popular ou usado nos dias atuais.  \nOAuth2 não especifica como criptografar a comunicação, ele espera que você tenha sua aplicação em um servidor HTTPS.  \n/// tip | Dica', '## OAuth2 { #oauth2 }  \nOAuth2 é uma especificação que define várias formas para lidar com autenticação e autorização.  \nEla é bastante extensiva na especificação e cobre casos de uso muito complexos.  \nEla inclui uma forma para autenticação usando “third party”/aplicações de terceiros.  \nIsso é o que todos os sistemas com “Login with Facebook, Google, X (Twitter), GitHub” usam por baixo.  \n### OAuth 1 { #oauth-1 }  \nHavia um OAuth 1, que é bem diferente do OAuth2, e mais complexo, isso incluía diretamente as especificações de como criptografar a comunicação.  \nNão é muito popular ou usado nos dias atuais.  \nOAuth2 não especifica como criptografar a comunicação, ele espera que você tenha sua aplicação em um servidor HTTPS.  \n/// tip | Dica']","Para compreender a diferença entre o OAuth 1 e o OAuth 2, é importante analisar como cada um lida com a segurança e a complexidade técnica. Abaixo, apresento os pontos principais baseados na documentação:
+
+### 1. Complexidade do Protocolo
+*   **OAuth 1:** É considerado um protocolo significativamente mais complexo. Sua estrutura original exigia que o próprio protocolo definisse as especificações de como a comunicação deveria ser criptografada.
+*   **OAuth 2:** Apresenta uma estrutura mais simplificada, removendo a necessidade de o protocolo gerenciar a criptografia internamente.
+
+### 2. Gerenciamento da Criptografia
+Esta é a diferença técnica mais significativa entre os dois:
+
+*   **OAuth 1:** Incluía internamente as especificações de criptografia da comunicação.
+*   **OAuth 2:** Não especifica como a comunicação deve ser criptografada. Em vez disso, o protocolo delega essa responsabilidade para a camada de transporte, partindo do pressuposto de que a sua aplicação estará rodando em um servidor **HTTPS**.
+
+### 3. Adoção e Popularidade
+*   **OAuth 1:** Devido à sua complexidade e à evolução dos padrões de segurança, não é um protocolo popular ou amplamente utilizado nos dias atuais.
+*   **OAuth 2:** Tornou-se o padrão da indústria para autenticação e autorização de terceiros (como os sistemas de ""Login com Google"" ou ""Login com Facebook"").
 
 ---
 
@@ -59,99 +55,93 @@ Existe uma diferença clara quanto ao uso atual desses protocolos:
 
 | Característica | OAuth 1 | OAuth 2 |
 | :--- | :--- | :--- |
-| **Criptografia** | Incluída no protocolo | Delegada ao HTTPS |
-| **Complexidade** | Alta | Baixa (mais simples) |
-| **Popularidade** | Baixa (obsoleto) | Alta (padrão atual) |
+| **Complexidade** | Alta | Baixa |
+| **Criptografia** | Definida pelo protocolo | Delegada ao HTTPS |
+| **Uso atual** | Pouco utilizado | Padrão de mercado |
 
-**Observação importante:** Se você estiver desenvolvendo uma aplicação moderna, a recomendação é utilizar o **OAuth 2**, garantindo que sua aplicação esteja configurada corretamente com HTTPS para assegurar a proteção dos dados transmitidos.","OAuth1 é mais complexo e incluía diretamente as especificações de como criptografar a comunicação. Não é muito usado hoje em dia. OAuth2 é mais simples nesse aspecto e não especifica criptografia, pois espera que a aplicação esteja em um servidor HTTPS.",0.35294117647058826,0.978458478684761,0.5,0.99999999995
+**Observação importante:** Se você estiver desenvolvendo uma aplicação hoje, o OAuth 2 é a escolha recomendada, desde que você garanta que sua aplicação esteja configurada para utilizar HTTPS para assegurar a proteção dos dados em trânsito.","OAuth1 é mais complexo e incluía diretamente as especificações de como criptografar a comunicação. Não é muito usado hoje em dia. OAuth2 é mais simples nesse aspecto e não especifica criptografia, pois espera que a aplicação esteja em um servidor HTTPS.",0.5,0.9898150979430997,0.5,0.99999999995
 Como funciona o processo hierárquico no CrewAI?,"['## Introdução  \nO processo hierárquico no CrewAI introduz uma abordagem estruturada para a gestão de tarefas, simulando hierarquias organizacionais tradicionais para uma delegação e execução eficiente de tarefas.\nEsse fluxo de trabalho sistemático melhora os resultados do projeto ao garantir que as tarefas sejam tratadas com máxima eficiência e precisão.  \n<Tip>\nO processo hierárquico foi projetado para alavancar modelos avançados como o GPT-4, otimizando o uso de tokens enquanto lida com tarefas complexas de forma mais eficiente.\n</Tip>', ""## Visão Geral do Processo Hierárquico  \nPor padrão, as tarefas no CrewAI são gerenciadas por meio de um processo sequencial. No entanto, adotar uma abordagem hierárquica permite uma hierarquia clara na gestão de tarefas,\nonde um agente 'gerente' coordena o fluxo de trabalho, delega tarefas e valida os resultados para uma execução eficaz e simplificada. Esse agente gerente pode agora ser\ncriado automaticamente pelo CrewAI ou explicitamente definido pelo usuário.  \n### Principais Características  \n- **Delegação de Tarefas**: Um agente gerente distribui tarefas entre os membros da crew com base em seus papéis e capacidades.\n- **Validação de Resultados**: O gerente avalia os resultados para garantir que atendam aos padrões exigidos.""]","# Entendendo o Processo Hierárquico no CrewAI
 
-O processo hierárquico no CrewAI é uma abordagem estruturada para a gestão de tarefas, desenhada para simular hierarquias organizacionais tradicionais. Diferente do processo sequencial padrão, onde as tarefas seguem uma ordem pré-definida, o modelo hierárquico introduz um nível de coordenação centralizada para otimizar a execução de fluxos de trabalho complexos.
+O processo hierárquico no CrewAI é uma abordagem estruturada para a gestão de tarefas que simula as hierarquias organizacionais tradicionais. Diferente do processo sequencial padrão, onde as tarefas seguem uma ordem linear, o modelo hierárquico introduz uma camada de coordenação centralizada para garantir maior eficiência e precisão na execução dos projetos.
 
-Abaixo, detalho como esse processo funciona e quais são os seus componentes principais.
-
----
-
-### O Papel do Agente Gerente
-O núcleo do processo hierárquico é o **agente gerente**. Este agente atua como o coordenador central da equipe (*crew*), sendo responsável por garantir que o fluxo de trabalho seja executado de forma eficaz e simplificada.
-
-*   **Definição do Gerente**: Você pode definir um agente específico para assumir o papel de gerente ou permitir que o próprio CrewAI crie um automaticamente para você.
-*   **Eficiência**: Este modelo foi projetado para alavancar modelos avançados (como o GPT-4), permitindo uma gestão mais eficiente de tarefas complexas e otimizando o uso de tokens.
+Abaixo, detalho como esse modelo funciona e quais são os seus componentes principais.
 
 ---
 
-### Principais Funcionalidades
-O processo hierárquico opera através de duas funções operacionais críticas realizadas pelo agente gerente:
+## O Papel do Agente Gerente (Manager Agent)
 
-1.  **Delegação de Tarefas**: O gerente analisa as capacidades e os papéis de cada membro da equipe e distribui as tarefas de forma inteligente entre eles. Isso garante que a pessoa (ou agente) certa esteja realizando a tarefa mais adequada ao seu perfil.
-2.  **Validação de Resultados**: Após a conclusão de uma tarefa, o gerente não apenas recebe o resultado, mas o avalia. Ele atua como um filtro de qualidade, validando se o que foi entregue atende aos padrões exigidos antes de prosseguir ou finalizar o processo.
+A peça central do processo hierárquico é o **agente gerente**. Este agente atua como um supervisor que coordena todo o fluxo de trabalho. Suas principais responsabilidades incluem:
 
----
+1.  **Delegação de Tarefas:** O gerente distribui as tarefas entre os membros da equipe (crew) levando em consideração os papéis e as capacidades específicas de cada agente.
+2.  **Validação de Resultados:** O gerente avalia as entregas realizadas pelos outros agentes para garantir que os resultados atendam aos padrões de qualidade exigidos antes da conclusão.
 
-### Resumo das Vantagens
-Ao adotar o processo hierárquico, você obtém:
-*   **Estrutura clara**: Uma hierarquia definida que organiza melhor a execução de projetos.
-*   **Gestão inteligente**: Delegação baseada em competências, reduzindo a necessidade de intervenção manual constante.
-*   **Controle de qualidade**: Validação automática dos resultados, garantindo maior confiabilidade nas entregas.
-*   **Otimização**: Melhor uso de recursos computacionais e de tokens ao lidar com demandas complexas.
-
-Se você busca uma execução mais organizada e automatizada para fluxos de trabalho que exigem coordenação e revisão, o processo hierárquico é a configuração recomendada dentro do framework CrewAI.","No processo hierárquico, um agente 'gerente' coordena o fluxo de trabalho: distribui as tarefas entre os agentes da crew com base em seus papéis e capacidades, e valida se os resultados atendem aos padrões exigidos. É preciso definir explicitamente process=Process.hierarchical, já que o padrão do CrewAI é o processo sequencial.",0.8928571428571429,0.9750711329363324,0.75,0.49999999995
-Como criar uma tool customizada no CrewAI?,"['## Criando e Utilizando Ferramentas no CrewAI  \nEste guia traz instruções detalhadas sobre como criar ferramentas personalizadas para o framework CrewAI e como gerenciar e utilizar essas ferramentas de forma eficiente,\nincorporando funcionalidades recentes, como delegação de ferramentas, tratamento de erros e chamada dinâmica de ferramentas. Destaca também a importância de ferramentas de colaboração,\npermitindo que agentes executem uma ampla gama de ações.  \n<Tip>\n**Quer publicar sua ferramenta para a comunidade?** Se você está construindo uma ferramenta que pode beneficiar outros, confira o guia [Publicar Ferramentas Personalizadas](/pt-BR/guides/tools/publish-custom-tools) para aprender como empacotar e distribuir sua ferramenta no PyPI.\n</Tip>  \n### Subclassificando `BaseTool`', '---\ntitle: Criar Ferramentas Personalizadas\ndescription: Guia abrangente sobre como criar, utilizar e gerenciar ferramentas personalizadas dentro do framework CrewAI, incluindo novas funcionalidades e tratamento de erros.\nicon: hammer\nmode: ""wide""\n---']","Para criar ferramentas customizadas no CrewAI e estender as capacidades dos seus agentes, existem duas abordagens principais recomendadas pela documentação. Abaixo, apresento o passo a passo para cada uma delas.
+### Como definir o Gerente
+O agente gerente pode ser configurado de duas formas no CrewAI:
+*   **Criação Automática:** O próprio framework cria e configura o gerente para você.
+*   **Definição Explícita:** Você pode definir manualmente qual agente assumirá o papel de gerente, permitindo um controle mais personalizado sobre a estrutura da sua equipe.
 
 ---
 
-### 1. Utilizando o Decorador `@tool` (Abordagem Simplificada)
+## Benefícios da Abordagem Hierárquica
 
-Esta é a maneira mais direta e rápida de transformar uma função comum em uma ferramenta que o CrewAI pode utilizar. É especialmente recomendada para implementações rápidas ou quando você precisa de operações assíncronas (usando `async def`) para realizar tarefas de I/O não bloqueantes.
+Ao adotar esse fluxo de trabalho sistemático, o CrewAI oferece vantagens significativas para a execução de projetos:
 
-**Como implementar:**
-Basta importar o decorador `@tool` e aplicá-lo acima da definição da sua função. O CrewAI utilizará o nome e a docstring da função para entender o propósito da ferramenta.
+*   **Gestão Eficiente:** A delegação inteligente evita sobrecarga e garante que a tarefa certa seja feita pelo agente mais capacitado.
+*   **Controle de Qualidade:** A etapa de validação realizada pelo gerente reduz erros e assegura que o produto final esteja alinhado com os objetivos do projeto.
+*   **Execução Simplificada:** A estrutura clara de comando organiza o fluxo de trabalho, tornando a colaboração entre agentes mais fluida e organizada.
+
+---
+
+### Resumo Comparativo
+
+| Característica | Processo Sequencial (Padrão) | Processo Hierárquico |
+| :--- | :--- | :--- |
+| **Estrutura** | Linear | Organizacional (com supervisão) |
+| **Coordenação** | Fluxo direto entre tarefas | Centralizada por um agente gerente |
+| **Validação** | Depende da sequência | Realizada pelo gerente |
+
+Se você estiver buscando otimizar a execução de tarefas complexas que exigem uma supervisão mais rigorosa e uma distribuição estratégica de trabalho, o processo hierárquico é a configuração recomendada dentro do framework CrewAI.","No processo hierárquico, um agente 'gerente' coordena o fluxo de trabalho: distribui as tarefas entre os agentes da crew com base em seus papéis e capacidades, e valida se os resultados atendem aos padrões exigidos. É preciso definir explicitamente process=Process.hierarchical, já que o padrão do CrewAI é o processo sequencial.",0.6666666666666666,0.9755108429696571,0.75,0.49999999995
+Como criar uma tool customizada no CrewAI?,"['## Criando e Utilizando Ferramentas no CrewAI  \nEste guia traz instruções detalhadas sobre como criar ferramentas personalizadas para o framework CrewAI e como gerenciar e utilizar essas ferramentas de forma eficiente,\nincorporando funcionalidades recentes, como delegação de ferramentas, tratamento de erros e chamada dinâmica de ferramentas. Destaca também a importância de ferramentas de colaboração,\npermitindo que agentes executem uma ampla gama de ações.  \n<Tip>\n**Quer publicar sua ferramenta para a comunidade?** Se você está construindo uma ferramenta que pode beneficiar outros, confira o guia [Publicar Ferramentas Personalizadas](/pt-BR/guides/tools/publish-custom-tools) para aprender como empacotar e distribuir sua ferramenta no PyPI.\n</Tip>  \n### Subclassificando `BaseTool`', '---\ntitle: Criar Ferramentas Personalizadas\ndescription: Guia abrangente sobre como criar, utilizar e gerenciar ferramentas personalizadas dentro do framework CrewAI, incluindo novas funcionalidades e tratamento de erros.\nicon: hammer\nmode: ""wide""\n---']","Para criar uma ferramenta (tool) customizada no CrewAI, existem duas abordagens principais, dependendo da complexidade e da necessidade do seu projeto. Abaixo, apresento o passo a passo para cada uma delas.
+
+---
+
+### 1. Utilizando o Decorador `@tool` (Abordagem Simples)
+
+Esta é a maneira mais rápida e direta de criar uma ferramenta. Você pode aplicar o decorador `@tool` diretamente sobre uma função. O CrewAI também suporta a criação de ferramentas assíncronas utilizando funções `async`.
+
+**Exemplo de implementação:**
 
 ```python
-from crewai_tools import tool
+import aiohttp
+from crewai.tools import tool
 
 @tool(""Nome da sua ferramenta"")
 def minha_funcao_customizada(argumento: str):
     """"""
     Descrição detalhada do que a ferramenta faz. 
-    O agente usará esta descrição para decidir quando utilizá-la.
+    Esta descrição é essencial para que o agente saiba quando utilizá-la.
     """"""
     # Lógica da sua ferramenta aqui
     return f""Resultado da operação com {argumento}""
 ```
 
+**Observações importantes:**
+*   O texto dentro do decorador `@tool` define o nome da ferramenta.
+*   A *docstring* (o texto entre aspas triplas logo abaixo da definição da função) é fundamental, pois o agente utiliza essa descrição para decidir se deve ou não usar a ferramenta.
+
 ---
 
 ### 2. Subclassificando `BaseTool` (Abordagem Estruturada)
 
-Esta abordagem é ideal para ferramentas mais complexas que exigem um controle maior sobre a implementação, configuração ou estado interno. Ao herdar da classe `BaseTool`, você cria uma estrutura mais robusta e organizada.
+Para ferramentas mais complexas, que exigem uma estrutura de classe, gerenciamento de estado ou configurações mais robustas, a recomendação é realizar a subclassificação da classe `BaseTool`.
 
-**Como implementar:**
-Você deve criar uma classe que herda de `BaseTool` e definir os atributos necessários, como `name` e `description`, além de implementar o método `_run`.
-
-```python
-from crewai_tools import BaseTool
-
-class MinhaFerramentaCustomizada(BaseTool):
-    name: str = ""Nome da Ferramenta""
-    description: str = ""Descrição detalhada do que a ferramenta faz.""
-
-    def _run(self, argumento: str) -> str:
-        # Lógica complexa da sua ferramenta aqui
-        return f""Resultado processado com {argumento}""
-```
+Esta abordagem permite que você defina a lógica da ferramenta dentro de uma classe, seguindo os padrões de orientação a objetos do framework.
 
 ---
 
-### Resumo das Diferenças
+### Qual método escolher?
 
-| Abordagem | Complexidade | Caso de Uso Recomendado |
-| :--- | :--- | :--- |
-| **Decorador `@tool`** | Baixa | Implementações rápidas, funções simples e operações assíncronas. |
-| **Subclassificação `BaseTool`** | Média/Alta | Ferramentas complexas que exigem maior controle e estrutura. |
+*   **Use o decorador `@tool`:** Quando você precisa de uma funcionalidade rápida, simples e que possa ser definida através de uma única função.
+*   **Use a subclassificação de `BaseTool`:** Quando a ferramenta for complexa, exigir múltiplos métodos internos ou precisar de uma estrutura de dados mais organizada.
 
-### Observações Importantes
-*   **Documentação:** Em ambos os casos, a descrição da ferramenta (seja na docstring da função ou no atributo `description` da classe) é fundamental. O CrewAI utiliza essas informações para decidir, de forma inteligente, qual ferramenta é a mais adequada para cada tarefa do agente.
-*   **Assincronismo:** Se você optar pelo decorador `@tool`, lembre-se de que ele é a forma mais simples de implementar ferramentas assíncronas para operações que não devem bloquear o fluxo de execução do seu agente.
-
-Caso precise de detalhes sobre como integrar essas ferramentas aos seus agentes após criá-las, consulte a documentação específica sobre a configuração de `Agents` no CrewAI.","Há duas formas: subclassificar BaseTool, definindo name, description, args_schema (um modelo Pydantic para validar a entrada) e o método _run com a lógica da ferramenta; ou usar o decorador @tool para definir a ferramenta diretamente a partir de uma função.",0.0,0.9844199970504105,0.5,0.9999999999
+*Nota: As informações fornecidas baseiam-se nos métodos de criação de ferramentas do CrewAI. Caso precise de detalhes específicos sobre a implementação de métodos internos dentro da classe `BaseTool`, consulte a documentação técnica detalhada do framework.*","Há duas formas: subclassificar BaseTool, definindo name, description, args_schema (um modelo Pydantic para validar a entrada) e o método _run com a lógica da ferramenta; ou usar o decorador @tool para definir a ferramenta diretamente a partir de uma função.",0.0,0.9913476014592565,0.5,0.9999999999

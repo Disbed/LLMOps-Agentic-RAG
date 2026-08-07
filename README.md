@@ -4,11 +4,17 @@ Agente de documentação técnica sobre **FastAPI** e **CrewAI**: um pipeline mu
 
 ## Arquitetura
 
+<<<<<<< HEAD
+```
+!/llmops-agentic-rag/fluxo_rag_agentes_pcg.png
+```
+=======
 
 
 ![Fluxograma de funcionamento](/fluxo_rag_agentes_pcg.png)
 
 
+>>>>>>> origin/main
 
 Cada execução do pipeline é registrada automaticamente no **Experiment Tracking** (SQLite).
 
