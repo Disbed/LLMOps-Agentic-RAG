@@ -211,9 +211,18 @@
     <h2>Histórico de Experimentos</h2>
     <table>
       <thead>
-        <tr><th>Data</th><th>Pergunta</th><th>Aprovado</th><th>Iterações</th><th>Tokens</th></tr>
+        <tr><th>Data</th><th>Pergunta</th><th>Modelo</th><th>Aprovado</th><th>Iterações</th><th>Tokens</th></tr>
       </thead>
       <tbody id="history-body"></tbody>
+    </table>
+
+    <h2>Métricas de Avaliação (Ragas) <span id="eval-generated-at" class="empty"></span></h2>
+    <div class="cards" id="eval-cards"></div>
+    <table id="eval-table" style="display:none">
+      <thead>
+        <tr><th>Pergunta</th><th>Faithfulness</th><th>Relevância</th><th>Groundedness</th><th>Precisão</th></tr>
+      </thead>
+      <tbody id="eval-body"></tbody>
     </table>
 
     <h2>Fluxo da Última Pergunta (CrewAI)</h2>
@@ -332,13 +341,54 @@ document.getElementById('save-config-btn').onclick = async () => {
   }
 };
 
+const EVAL_METRIC_LABELS = {
+  faithfulness: 'Faithfulness',
+  answer_relevancy: 'Relevância',
+  nv_response_groundedness: 'Groundedness',
+  context_precision: 'Precisão',
+};
+
+function renderEvalReport(evalReport) {
+  const genAtEl = document.getElementById('eval-generated-at');
+  const cardsEl = document.getElementById('eval-cards');
+  const tableEl = document.getElementById('eval-table');
+  const bodyEl = document.getElementById('eval-body');
+
+  if (!evalReport.available) {
+    genAtEl.textContent = '';
+    cardsEl.innerHTML = '<div class="empty">Nenhuma avaliação rodada ainda. Execute "python -m eval.run_eval".</div>';
+    tableEl.style.display = 'none';
+    return;
+  }
+
+  genAtEl.textContent = '· última execução: ' + new Date(evalReport.generated_at).toLocaleString('pt-BR');
+
+  cardsEl.innerHTML = Object.entries(EVAL_METRIC_LABELS).map(([key, label]) => {
+    const avg = evalReport.averages[key];
+    return `<div class="card"><div class="label">${label} (média)</div><div class="value">${avg != null ? avg.toFixed(2) : '—'}</div></div>`;
+  }).join('');
+
+  tableEl.style.display = '';
+  bodyEl.innerHTML = evalReport.questions.map(q => `
+    <tr>
+      <td>${q.question}</td>
+      <td>${q.faithfulness != null ? q.faithfulness.toFixed(2) : '—'}</td>
+      <td>${q.answer_relevancy != null ? q.answer_relevancy.toFixed(2) : '—'}</td>
+      <td>${q.nv_response_groundedness != null ? q.nv_response_groundedness.toFixed(2) : '—'}</td>
+      <td>${q.context_precision != null ? q.context_precision.toFixed(2) : '—'}</td>
+    </tr>
+  `).join('');
+}
+
 async function loadMetrics() {
-  const [health, cfg, exp, trace] = await Promise.all([
+  const [health, cfg, exp, trace, evalReport] = await Promise.all([
     fetch('/health').then(r => r.json()),
     fetch('/config').then(r => r.json()),
     fetch('/experiments').then(r => r.json()),
     fetch('/trace').then(r => r.json()),
+    fetch('/eval-report').then(r => r.json()),
   ]);
+  renderEvalReport(evalReport);
 
   const cards = [
     ['Status', health.status === 'ok' ? 'Operacional' : health.status],
@@ -357,6 +407,7 @@ async function loadMetrics() {
     <tr>
       <td>${new Date(row.timestamp).toLocaleString('pt-BR')}</td>
       <td>${row.question}</td>
+      <td>${row.model}</td>
       <td>${row.approved ? '✅' : '⚠️'}</td>
       <td>${row.iterations}</td>
       <td>${row.total_tokens ?? '—'}</td>

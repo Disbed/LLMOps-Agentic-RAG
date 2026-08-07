@@ -1,7 +1,9 @@
+import csv
 import json
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -201,5 +203,67 @@ def get_experiments() -> ExperimentsResponse:
         session_requests=_session_stats["request_count"],
         session_avg_duration_seconds=avg_duration,
         history=history,
+    )
+
+
+EVAL_REPORT_PATH = Path("eval/report.csv")
+_METRIC_COLUMNS = ["faithfulness", "answer_relevancy", "nv_response_groundedness", "context_precision"]
+
+
+class EvalQuestionScore(BaseModel):
+    question: str
+    faithfulness: float | None
+    answer_relevancy: float | None
+    nv_response_groundedness: float | None
+    context_precision: float | None
+
+
+class EvalReportResponse(BaseModel):
+    available: bool
+    generated_at: str | None = None
+    averages: dict[str, float | None] = {}
+    questions: list[EvalQuestionScore] = []
+
+
+def _parse_metric(value: str) -> float | None:
+    if value in (None, ""):
+        return None
+    try:
+        return float(value)
+    except ValueError:
+        return None
+
+
+@app.get("/eval-report",
+         response_model=EvalReportResponse,
+         summary="Métricas da última avaliação automatizada (Ragas)",
+         description="Lê eval/report.csv (gerado por `python -m eval.run_eval`) e devolve médias por métrica, "
+                     "quebra por pergunta e a data/hora em que a avaliação foi executada")
+def get_eval_report() -> EvalReportResponse:
+    if not EVAL_REPORT_PATH.exists():
+        return EvalReportResponse(available=False)
+
+    generated_at = datetime.fromtimestamp(EVAL_REPORT_PATH.stat().st_mtime, tz=timezone.utc).isoformat()
+
+    sums = {c: 0.0 for c in _METRIC_COLUMNS}
+    counts = {c: 0 for c in _METRIC_COLUMNS}
+    questions = []
+
+    with EVAL_REPORT_PATH.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            scores = {c: _parse_metric(row.get(c, "")) for c in _METRIC_COLUMNS}
+            for c, value in scores.items():
+                if value is not None:
+                    sums[c] += value
+                    counts[c] += 1
+            questions.append(EvalQuestionScore(question=row["user_input"], **scores))
+
+    averages = {c: (sums[c] / counts[c] if counts[c] else None) for c in _METRIC_COLUMNS}
+
+    return EvalReportResponse(
+        available=True,
+        generated_at=generated_at,
+        averages=averages,
+        questions=questions,
     )
 
